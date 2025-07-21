@@ -1,4 +1,4 @@
-const Joi = require("../utils/joi");
+const Joi = require("joi");
 const customValidator = require("./custom.validation");
 const Values = require("../utils/values");
 
@@ -14,9 +14,10 @@ const addVideo = {
 };
 
 const searchVideos = {
-    queary:Joi.object().keys({
+    query:Joi.object().keys({
+         // genres:Joi.stringArray().items(Joi.string().valid(...Values.genres, "All")),
         title:Joi.string(),
-        genres:Joi.stringArray().items(Joi.string().valid(...Values.genres, "All")),
+        genres: Joi.string().valid(...Values.genres, "All"),
         contentRating: Joi.string().valid(...Values.contentRatings, "All"),
         sortBy: Joi.string().valid(...Values.sortBy)
     })
