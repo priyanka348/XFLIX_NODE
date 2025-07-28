@@ -1,52 +1,112 @@
-const Joi = require("joi");
-const customValidator = require("./custom.validation");
-const Values = require("../utils/values");
+const values = require("../utils/values");
+const { objectId, videoLink } = require("./custom.validation");
 
-const addVideo = {
-  body:Joi.object().keys({
-    title: Joi.string().required(),
-    videoLink : Joi.string().required().custom(customValidator.videoLink),
-    genre: Joi.string().required().valid(...Values.genres),
-    contentRating: Joi.string().required().valid(...Values.contentRatings),
-    releaseDate:Joi.string().required().custom(customValidator.releaseDate),
-    previewImage:Joi.string().uri()
-}),
-};
 
-const searchVideos = {
-    query:Joi.object().keys({
-         // genres:Joi.stringArray().items(Joi.string().valid(...Values.genres, "All")),
-        title:Joi.string(),
-        genres: Joi.string().valid(...Values.genres, "All"),
-        contentRating: Joi.string().valid(...Values.contentRatings, "All"),
-        sortBy: Joi.string().valid(...Values.sortBy)
-    })
-};
-
-const updateVotes = {
-    params:Joi.object().keys({
-        videoId: Joi.required().custom(customValidator.objectId),
-    }),
-    body:Joi.object().keys({
-        vote:Joi.string().required().valid(...Values.updateVoteTypes),
-        change: Joi.string().required().valid(...Values.changeVoteTypes)
-    })
-}
-const updateViews = {
-  params: Joi.object().keys({
-    videoId: Joi.required().custom(customValidator.objectId),
+const Joi = require("joi").extend((joi) =>
+({
+   base: joi.array(),
+   coerce: (value, helpers) => ({
+    value: value.split ? value.split(",") : value,
   }),
-};
-const getVideo = {
-    params: Joi.object().keys({
-        videoId:Joi.required().custom(customValidator.objectId),
-    }),
-};
+  type : "stringArray",
+}))
 
-module.exports = {
-    addVideo,
-    getVideo,
-    searchVideos,
-    updateVotes,
-    updateViews
+
+const searchVideo = {
+    query: Joi.object().keys({
+        title: Joi.string(),
+        genres: Joi.stringArray().items(Joi.string().valid(...values.genres, "All")),
+        contentRating: Joi.string().valid(...values.contentRating, "All"),
+        sortBy: Joi.string().valid(...values.sortBy)       
+   }) 
+
 }
+
+const videoIdSchema = {
+    params: Joi.object().keys({
+        videoId: Joi.string().custom(objectId)
+    })
+}
+
+const videoUrlSchema =
+{
+    body: Joi.object().keys({
+      videoLink: Joi.string().custom(videoLink),
+       title: Joi.string().required(),
+        genre: Joi.string().required(),
+        releaseDate: Joi.string().required(),
+        previewImage: Joi.string().required(),
+        contentRating:Joi.string().required(),
+  })
+}
+
+const votingSchema = {
+   params: Joi.object().keys({
+        videoId: Joi.string().custom(objectId)
+    }),
+   body : Joi.object().keys({
+    vote: Joi.string().valid(...values.updateVoteTypes).required(),
+    change : Joi.string().valid(...values.changeVoteTypes, "increase"),
+  })
+}
+
+
+module.exports = {videoIdSchema, searchVideo, videoUrlSchema, votingSchema}
+
+
+
+
+
+
+// const Joi = require("joi");
+// const customValidator = require("./custom.validation");
+// const Values = require("../utils/values");
+
+// const addVideo = {
+//   body:Joi.object().keys({
+//     title: Joi.string().required(),
+//     videoLink : Joi.string().required().custom(customValidator.videoLink),
+//     genre: Joi.string().required().valid(...Values.genres),
+//     contentRating: Joi.string().required().valid(...Values.contentRatings),
+//     releaseDate:Joi.string().required().custom(customValidator.releaseDate),
+//     previewImage:Joi.string().uri()
+// }),
+// };
+
+// const searchVideos = {
+//     query:Joi.object().keys({
+//          // genres:Joi.stringArray().items(Joi.string().valid(...Values.genres, "All")),
+//         title:Joi.string(),
+//         genres: Joi.string().valid(...Values.genres, "All"),
+//         contentRating: Joi.string().valid(...Values.contentRatings, "All"),
+//         sortBy: Joi.string().valid(...Values.sortBy)
+//     })
+// };
+
+// const updateVotes = {
+//     params:Joi.object().keys({
+//         videoId: Joi.required().custom(customValidator.objectId),
+//     }),
+//     body:Joi.object().keys({
+//         vote:Joi.string().required().valid(...Values.updateVoteTypes),
+//         change: Joi.string().required().valid(...Values.changeVoteTypes)
+//     })
+// }
+// const updateViews = {
+//   params: Joi.object().keys({
+//     videoId: Joi.required().custom(customValidator.objectId),
+//   }),
+// };
+// const getVideo = {
+//     params: Joi.object().keys({
+//         videoId:Joi.required().custom(customValidator.objectId),
+//     }),
+// };
+
+// module.exports = {
+//     addVideo,
+//     getVideo,
+//     searchVideos,
+//     updateVotes,
+//     updateViews
+// }

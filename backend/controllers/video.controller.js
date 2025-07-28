@@ -1,50 +1,124 @@
 const catchAsync = require("../utils/catchAsync");
-const {videoService} = require("../services");
+const { videoService } = require("../services");
 
-const addVideo = catchAsync(async (req,res) =>{
-    const video = await videoService.addVideo(req.body);
-    res.status(201).send(video);
+
+
+const getVideoById = catchAsync(async (req, res) => {
+  const id = req.params.videoId;
+  const video = await videoService.getVideoById(id);
+  res.send(video);
 });
+
 
 const getVideos = catchAsync(async (req, res) => {
-//    try{
-    const title = req.query.title ? req.query.title : "";
-    const contentRating = req.query.contentRating ? req.query.contentRating : "All";
-    const genres = req.query.genres ? req.query.genres : ["All"];
-    const sortBy = req.query.sortBy ? req.query.sortBy : "releaseDate";
-
-    const videos = await videoService.getVideos(
-        title,
-        contentRating,
-        genres,
-        sortBy
-    );
-    res.status(200).send({videos:videos});
-//    }
-//    catch(e){
-
-//    }
-})
-
-const getVideo = catchAsync(async (req,res) => {
-    const video = await videoService.getVideo(req.params.videoId);
-    res.status(200).send(video);
+  const { title, contentRating, genres, sortBy } = req.query;
+  const title1 = title ? title : "";
+  const contentRating1 = contentRating ? contentRating : "All";
+  const genres1 = genres ? genres : ["All"];
+  const sortBy1 = sortBy ? sortBy : "releaseDate";
+  const videos = await videoService.getVideos(
+    title1,
+    contentRating1,
+    genres1,
+    sortBy1
+  );
+  if (!videos.length) {
+    res.status(404).json({ message: "No Videos Found" });
+  } else {
+    res.status(200).send({ videos: videos });
+  }
 });
 
-const changeViews = catchAsync(async (req,res) => {
-    await videoService.changeViews(req.params.videoId);
-    res.status(204).send();
+
+
+const postVideos = catchAsync(async (req, res) => {
+  const video = await videoService.postVideo(req.body);
+  res.status(201).send(video);
 });
 
-const changeVotes = catchAsync(async (req,res) => {
-    await videoService.changeVotes(req.params.videoId, req.body.vote, req.body.change);
-    res.status(204).send();
+
+
+const updateVotes = catchAsync(async (req, res) => {
+  await videoService.updateVotes(
+    req.params.videoId,
+    req.body.vote,
+    req.body.change
+  );
+  res.sendStatus(201);
 });
+
+
+
+const updateViews = catchAsync(async (req, res) => {
+  const id = req.params.videoId;
+ await videoService.updateViews(id);
+  res.sendStatus(204);
+});
+
+
 
 module.exports = {
-    addVideo,
-    getVideos,
-    getVideo,
-    changeVotes,
-    changeViews
-}
+  getVideos,
+  getVideoById,
+  postVideos,
+  updateVotes,
+  updateViews,
+};
+
+
+
+
+
+
+
+
+// const catchAsync = require("../utils/catchAsync");
+// const {videoService} = require("../services");
+
+// const addVideo = catchAsync(async (req,res) =>{
+//     const video = await videoService.addVideo(req.body);
+//     res.status(201).send(video);
+// });
+
+// const getVideos = catchAsync(async (req, res) => {
+//    try{
+//     const title = req.query.title ? req.query.title : "";
+//     const contentRating = req.query.contentRating ? req.query.contentRating : "All";
+//     const genres = req.query.genres ? req.query.genres.split(",").map((g)=>g.trim()) : ["All"];
+//     const sortBy = req.query.sortBy ? req.query.sortBy : "releaseDate";
+
+//     const videos = await videoService.getVideos(
+//         title,
+//         contentRating,
+//         genres,
+//         sortBy
+//     );
+//     res.status(200).send({videos:videos});
+//    }
+//    catch(e){
+     
+//    }
+// })
+
+// const getVideo = catchAsync(async (req,res) => {
+//     const video = await videoService.getVideo(req.params.videoId);
+//     res.status(200).send(video);
+// });
+
+// const changeViews = catchAsync(async (req,res) => {
+//     await videoService.changeViews(req.params.videoId);
+//     res.status(204).send();
+// });
+
+// const changeVotes = catchAsync(async (req,res) => {
+//     await videoService.changeVotes(req.params.videoId, req.body.vote, req.body.change);
+//     res.status(204).send();
+// });
+
+// module.exports = {
+//     addVideo,
+//     getVideos,
+//     getVideo,
+//     changeVotes,
+//     changeViews
+// };

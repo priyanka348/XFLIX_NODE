@@ -1,3 +1,4 @@
+
 const pick = (object, keys) => {
   return keys.reduce((obj, key) => {
       
@@ -8,4 +9,6 @@ const pick = (object, keys) => {
   }, {});
   
 };
+
+
 module.exports = pick;
