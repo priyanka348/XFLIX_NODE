@@ -14,7 +14,7 @@ mongoose
   })
   .then(() => console.log("Connected to DB at ", DB_URI))
   .catch(() => console.log("Failed to connect at DB at", DB_URI));
-app.listen(`${config.NODE_PORT || 8082}`, () => {
+app.listen(config.port || 8082, () => {
   console.log(`App is running on port ${config.port}`);
 });
 
