@@ -3,8 +3,6 @@ const app = require("./app");
 const config = require("./config/config");
 const express = require("express");
 
-
-
 //Creating the express app
 app.use(express.json());
 const DB_URI = config.mongoose.url
