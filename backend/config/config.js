@@ -6,7 +6,7 @@ dotenv.config({ path: path.join(__dirname, "../../backend/.env") });
 console.log();
 const envVarSchema = Joi.object()
   .keys({
-    PORT_NUMBER: Joi.number().default(8082),
+    PORT_NUMBER: Joi.number().default(3000),
     MONGODB_URL: Joi.string().description("Mongo DB Url").required(),
   })
   .unknown();
